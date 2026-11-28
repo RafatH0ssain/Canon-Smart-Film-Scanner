@@ -51,7 +51,22 @@ Network access when it asks, or nothing will connect.
 Keys: Space to capture, arrow keys to focus, I to invert, L for the loupe, P for peaking,
 M for sharpness.
 
-`python packaging/build_app.py` builds a double-clickable app (needs `pip install pyinstaller`).
+`python packaging/build_app.py` builds a double-clickable app on a Mac or Windows (needs
+`pip install pyinstaller`).
+
+## On Linux
+
+Same steps as above. On Ubuntu, run `sudo apt install python3-venv` first if making the venv fails.
+I run it on a headless server and open it from my laptop through SSH:
+
+```bash
+ssh -L 8000:127.0.0.1:8000 you@server
+```
+
+Then open http://127.0.0.1:8000 on the laptop. The fake camera uses port 8080, so if something
+else on the machine already has it, copy `config.example.yaml` to `config.yaml` and change
+`mock.port` and `camera.base_url` there.
+There's no packaged Linux app yet.
 
 ## Licence
 

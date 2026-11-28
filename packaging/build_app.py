@@ -140,6 +140,12 @@ def archive(built: Path, version: str) -> Path:
 
 
 def main() -> int:
+    # On Linux PyInstaller also sweeps in system libraries (GPL readline among
+    # them), and audit_notices() misses versioned names like libfoo.so.6. Run
+    # from a checkout there until both are sorted out.
+    if sys.platform.startswith("linux"):
+        sys.exit("No Linux build yet. Run it from a checkout instead (see the README).")
+
     check_toolchain()
 
     for stale in (DIST, REPO / "build"):

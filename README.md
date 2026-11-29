@@ -27,10 +27,12 @@ rather it left the camera alone.
 ## What you need
 
 A Canon camera with Canon's Camera Control API (the R7, R6 II, R10, R5 and others), a macro lens
-that gets close to 1:1, a copy stand, a negative holder and a backlight. The camera and laptop
-need to be on the same Wi-Fi network.
+that gets close to 1:1, a copy stand, a negative holder and a backlight. The camera and the
+computer need to be on the same network.
 
 ## Running it
+
+It runs on a Mac or Linux. You need Python 3.10+:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -41,32 +43,43 @@ python -m csfs.app.server
 
 Then open http://127.0.0.1:8000 and press Connect.
 
-For a real camera you need to turn on the Camera Control API once. Request access on Canon's
-[developer site](https://developercommunity.usa.canon.com/), run their activation tool with the
-camera plugged in over USB, then add a Camera Control API connection in the camera's Wi-Fi menu.
-Put the camera's address in `config.yaml` and check it with `python -m csfs.tools.dump_endpoints`.
-Only one device can be connected at a time, so close Canon's phone app. On a Mac, allow Local
-Network access when it asks, or nothing will connect.
+A real camera needs Canon's Camera Control API turned on once, which takes a free sign-up with
+Canon and their activation tool. [docs/CAMERA_SETUP.md](docs/CAMERA_SETUP.md) covers that, the
+config, and the things that tripped me up. I run it on a headless Linux server and use it from
+my laptop's browser over SSH; [docs/LINUX.md](docs/LINUX.md) covers that.
 
 Keys: Space to capture, arrow keys to focus, I to invert, L for the loupe, P for peaking,
 M for sharpness.
 
 `python packaging/build_app.py` builds a double-clickable app on a Mac or Windows (needs
-`pip install pyinstaller`).
+`pip install pyinstaller`). There's no Linux build yet.
 
-## On Linux
+## How it's made
 
-Same steps as above. On Ubuntu, run `sudo apt install python3-venv` first if making the venv fails.
-I run it on a headless server and open it from my laptop through SSH:
+The browser UI is plain HTML and JavaScript, served by a small FastAPI server that talks to the
+camera over HTTP. Image work is numpy and Pillow; I dropped OpenCV because its wheel bundled a
+GPL FFmpeg I never called.
+
+| Folder | What's in it |
+|---|---|
+| `src/csfs/ccapi/` | the camera side: discovery, live view, focus, shutter, card contents |
+| `src/csfs/app/` | the web server, the scanning session, and the browser UI |
+| `src/csfs/processing/` | inversion, peaking, the loupe and the sharpness score |
+| `src/csfs/mock/` | a fake camera that speaks enough CCAPI to run the whole app |
+| `src/csfs/tools/` | `dump_endpoints` and `check_liveview`, for checking a real camera |
+| `packaging/` | the PyInstaller build, which refuses to ship anything of Canon's |
+
+## Testing it
+
+The tests run the real client against the fake camera, so they need no camera:
 
 ```bash
-ssh -L 8000:127.0.0.1:8000 you@server
+pip install -e ".[dev]"
+pytest
 ```
 
-Then open http://127.0.0.1:8000 on the laptop. The fake camera uses port 8080, so if something
-else on the machine already has it, copy `config.example.yaml` to `config.yaml` and change
-`mock.port` and `camera.base_url` there.
-There's no packaged Linux app yet.
+CI runs them on macOS, Linux and Windows. Against a real camera I use the two tools in
+`src/csfs/tools/` and then a few captures.
 
 ## Licence
 

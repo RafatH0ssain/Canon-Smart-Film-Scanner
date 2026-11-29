@@ -201,6 +201,19 @@ def test_a_movie_on_the_card_does_not_stall_the_listing(client: CCAPIClient) -> 
     assert images[0].endswith(".JPG")
 
 
+def test_listing_reads_every_page_of_a_full_folder(client: CCAPIClient, monkeypatch) -> None:
+    """The R7 lists 100 files per page; a new shot in a full folder is on a later page."""
+    from csfs.mock import mock_server
+
+    monkeypatch.setattr(mock_server, "_PAGE_SIZE", 2)
+    caps = discover(client)
+    for _ in range(5):
+        shutter_api.release(client, caps)
+
+    assert len(contents_api.list_images(client, caps)) == 5
+    assert contents_api.latest_image(client, caps).endswith("IMG_0005.JPG")
+
+
 def test_listing_walks_every_card(client: CCAPIClient) -> None:
     """Bodies with two slots put captures on either one."""
     caps = discover(client)

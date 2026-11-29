@@ -635,14 +635,27 @@ def contents_card(card: str, request: Request) -> dict[str, list[str]]:
     return {"path": [f"{_version_prefix(request)}/contents/{card}/{_FOLDER}"]}
 
 
+#: Files per listing page. A real R7 returns 100 and needs ?kind=list&page=N
+#: for the rest; tests shrink this to reach page 2 without 100 captures.
+_PAGE_SIZE = 100
+
+
 @router.get("/contents/{card}/" + _FOLDER)
-def contents_list(card: str, request: Request) -> dict[str, list[str]]:
+def contents_list(
+    card: str, request: Request, kind: str = "list", page: int = 1
+) -> dict[str, Any]:
     prefix = _version_prefix(request)
     if card == "card1":
         names = [f.name for f in state.files]
     else:
         # The second card carries the movie, so the walk always meets one.
         names = [_MOVIE_NAME]
+    if kind == "number":
+        return {
+            "contentsnumber": len(names),
+            "pagenumber": max(1, math.ceil(len(names) / _PAGE_SIZE)),
+        }
+    names = names[(page - 1) * _PAGE_SIZE : page * _PAGE_SIZE]
     return {"path": [f"{prefix}/contents/{card}/{_FOLDER}/{name}" for name in names]}
 
 

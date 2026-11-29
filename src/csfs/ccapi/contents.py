@@ -81,6 +81,22 @@ def _fetch_listing(client: CCAPIClient, path: str) -> list[str] | None:
         return None
 
 
+def _later_pages(client: CCAPIClient, folder: str) -> list[str]:
+    """Entries past the first page of a folder.
+
+    The camera lists 100 files per request. Without this, a shot taken into a
+    folder that already holds 100 lands on page 2 and is never found.
+    """
+    try:
+        pages = int(client.get_json(f"{folder}?kind=number").get("pagenumber", 1))
+    except (CCAPIError, ValueError, AttributeError):
+        return []
+    found: list[str] = []
+    for page in range(2, pages + 1):
+        found += _fetch_listing(client, f"{folder}?kind=list&page={page}") or []
+    return found
+
+
 def list_images(client: CCAPIClient, caps: Capabilities) -> list[str]:
     """Return the paths of every still image on the card(s), oldest first."""
     found: list[str] = []
@@ -98,6 +114,8 @@ def list_images(client: CCAPIClient, caps: Capabilities) -> list[str]:
             entries = _fetch_listing(client, node)
             if entries is None:
                 continue
+            if any(_looks_like_a_file(e) for e in entries):
+                entries += _later_pages(client, node)
             for entry in entries:
                 if _looks_like_a_file(entry):
                     if _is_image(entry):

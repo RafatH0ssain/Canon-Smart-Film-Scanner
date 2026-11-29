@@ -20,19 +20,10 @@ Wi-Fi turned out to be slow on my camera (about 4 fps), so I mostly use the
 - Focus and shutter from the laptop, with a short delay before each shot so the rig settles
 - Downloads each full-resolution file to `captures/` as soon as it's taken
 
-When it connects it switches the camera to electronic shutter, single shot, one-shot AF and no
-auto power-off, and tells you it did. Set `capture.prepare_camera_for_scanning: false` if you'd
-rather it left the camera alone.
-
-## What you need
-
-A Canon camera with Canon's Camera Control API (the R7, R6 II, R10, R5 and others), a macro lens
-that gets close to 1:1, a copy stand, a negative holder and a backlight. The camera and the
-computer need to be on the same network.
-
 ## Running it
 
-It runs on a Mac or Linux. You need Python 3.10+:
+You need Python 3.10+ on a Mac or Linux, and a Canon camera with the Camera Control API (R7,
+R6 II, R10, R5 and others).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -41,45 +32,13 @@ python -m csfs.mock.mock_server   # fake camera, if you don't have one connected
 python -m csfs.app.server
 ```
 
-Then open http://127.0.0.1:8000 and press Connect.
+Then open http://127.0.0.1:8000 and press Connect. Keys: Space to capture, arrows to focus,
+I to invert, L for the loupe, P for peaking, M for sharpness.
 
-A real camera needs Canon's Camera Control API turned on once, which takes a free sign-up with
-Canon and their activation tool. [docs/CAMERA_SETUP.md](docs/CAMERA_SETUP.md) covers that, the
-config, and the things that tripped me up. I run it on a headless Linux server and use it from
-my laptop's browser over SSH; [docs/LINUX.md](docs/LINUX.md) covers that.
-
-Keys: Space to capture, arrow keys to focus, I to invert, L for the loupe, P for peaking,
-M for sharpness.
-
-`python packaging/build_app.py` builds a double-clickable app on a Mac or Windows (needs
-`pip install pyinstaller`). There's no Linux build yet.
-
-## How it's made
-
-The browser UI is plain HTML and JavaScript, served by a small FastAPI server that talks to the
-camera over HTTP. Image work is numpy and Pillow; I dropped OpenCV because its wheel bundled a
-GPL FFmpeg I never called.
-
-| Folder | What's in it |
-|---|---|
-| `src/csfs/ccapi/` | the camera side: discovery, live view, focus, shutter, card contents |
-| `src/csfs/app/` | the web server, the scanning session, and the browser UI |
-| `src/csfs/processing/` | inversion, peaking, the loupe and the sharpness score |
-| `src/csfs/mock/` | a fake camera that speaks enough CCAPI to run the whole app |
-| `src/csfs/tools/` | `dump_endpoints` and `check_liveview`, for checking a real camera |
-| `packaging/` | the PyInstaller build, which refuses to ship anything of Canon's |
-
-## Testing it
-
-The tests run the real client against the fake camera, so they need no camera:
-
-```bash
-pip install -e ".[dev]"
-pytest
-```
-
-CI runs them on macOS, Linux and Windows. Against a real camera I use the two tools in
-`src/csfs/tools/` and then a few captures.
+Setting up a real camera is in [docs/CAMERA_SETUP.md](docs/CAMERA_SETUP.md), and running it on a
+headless Linux server is in [docs/LINUX.md](docs/LINUX.md). `pytest` runs the tests against the
+fake camera (`pip install -e ".[dev]"` first). `python packaging/build_app.py` builds a
+double-clickable app on a Mac or Windows.
 
 ## Licence
 

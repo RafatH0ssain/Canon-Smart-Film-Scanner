@@ -15,6 +15,9 @@ from pathlib import Path
 REPO = Path(SPECPATH).resolve().parent          # noqa: F821 - PyInstaller global
 APP_NAME = "Canon Smart Film Scanner"
 
+sys.path.insert(0, str(REPO / "src"))
+from csfs import __version__                     # noqa: E402
+
 datas = [
     # The browser UI. Without this the app starts and serves nothing.
     (str(REPO / "src" / "csfs" / "app" / "static"), "csfs/app/static"),
@@ -74,6 +77,8 @@ if sys.platform == "darwin":
         name=f"{APP_NAME}.app",
         icon=None,
         bundle_identifier="com.rafathossain.csfs",
+        # Without this Finder's Get Info says 0.0.0.
+        version=__version__,
         info_plist={
             "NSHighResolutionCapable": True,
             # macOS 15+ gates LAN access per app, and the camera is a LAN

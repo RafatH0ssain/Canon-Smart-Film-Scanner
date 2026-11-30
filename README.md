@@ -22,7 +22,7 @@ Wi-Fi turned out to be slow on my camera (about 4 fps), so I mostly use the
 
 ## Running it
 
-You need Python 3.10+ on a Mac or Linux, and a Canon camera with the Camera Control API (R7,
+You need Python 3.11+ on a Mac or Linux, and a Canon camera with the Camera Control API (R7,
 R6 II, R10, R5 and others).
 
 ```bash

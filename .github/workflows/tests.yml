@@ -19,7 +19,7 @@ jobs:
         include:
           # Cheap check that the supported range still holds.
           - os: ubuntu-latest
-            python: "3.10"
+            python: "3.11"
           - os: ubuntu-latest
             python: "3.13"
 

@@ -7,7 +7,7 @@ name = "canon-smart-film-scanner"
 version = "1.2.0"
 description = "Remote-control film scanning for Canon cameras over CCAPI, with live positive preview."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Rafat Hossain" }]
 keywords = ["film", "scanning", "negative", "canon", "ccapi", "photography"]
@@ -18,7 +18,6 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -31,7 +30,7 @@ dependencies = [
     "requests>=2.32,<3",
     "PyYAML>=6.0,<7",
     "numpy>=1.26,<3",
-    "Pillow>=10.0,<13",
+    "Pillow>=13.0,<14",
     "fastapi>=0.115,<1",
     "uvicorn[standard]>=0.30,<1",
     "python-multipart>=0.0.9",

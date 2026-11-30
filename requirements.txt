@@ -14,7 +14,7 @@ numpy>=1.26,<3
 # (x264, x265, aribb24) plus a pile of video codecs this project never
 # calls -- all it was doing here was JPEG coding, a resize and a Scharr
 # gradient.
-Pillow>=10.0,<13
+Pillow>=13.0,<14            # 13.0 fixes a batch of decoder CVEs; needs Python 3.11
 
 # --- Local web UI + mock camera ---------------------------------------------
 fastapi>=0.115,<1
